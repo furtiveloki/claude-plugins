@@ -1,0 +1,55 @@
+# Building, loading and packaging
+
+Labels: **Documented** (in Logitech's SDK docs, page named), **Verified** (checked on a device or in CI, with the date), **Inferred** (reasoned, not yet checked: say what would confirm it).
+
+## A build takes over the device
+
+- **Documented** (Testing and Debugging; Getting Started step 6): the template project's build writes `<Name>Plugin.link` into the Logi Plugin Service `Plugins` folder (`%LOCALAPPDATA%\Logi\LogiPluginService\Plugins\` on Windows, `~/Library/Application Support/Logi/LogiPluginService/Plugins/` on macOS). The file holds the build output path, and while it exists the service loads the plugin from there instead of the installed copy.
+
+- **Verified** (2026-09 to 2026-12, several plugins): the template's post-build step also opens `loupedeck:plugin/<ShortName>/reload`, so the running service switches to the new build straight away. A build in a second clone or worktree therefore takes over the device too.
+
+- The template sets the folder with an MSBuild property, `PluginDir`. To build or test without touching the device, point it at a scratch folder:
+
+  ```bash
+  dotnet test path/to/Tests.csproj -p:PluginDir=<scratch-dir>/pluginlink/
+  ```
+
+  The reload request is still sent, which is harmless: the service reloads the plugin it already has.
+
+- To check only that the code compiles, run the compile target, which skips the post-build steps: `dotnet msbuild src/<Project>.csproj -restore -t:Compile -p:Configuration=Debug -p:SolutionDir=<repo root>/`.
+
+- **Verified**: build from the solution, or pass `SolutionDir`. Building the plugin project on its own can leave intermediates in `src/obj/` whose generated files later break builds with duplicate-attribute errors. Deleting `src/obj/` fixes it.
+
+- A test project that references the plugin project builds it, so a bare `dotnet test` at the repo root has the same side effect.
+
+## A rebuild that didn't take effect
+
+- **Verified** (2026-09-19): the reload is sometimes refused. The first line of the plugin's log then reads `Cannot load plugin from '...' because plugin '<Name>' is already loaded`, and the old code keeps running and keeps writing to the same log, so the log looks fresh while the behaviour is stale. It happens intermittently, not every time.
+- Check, in order:
+  1. The top of `%LOCALAPPDATA%\Logi\LogiPluginService\Logs\plugin_logs\<Name>.log` for that error.
+  2. The DLL's timestamp in the build output against the log's timestamps.
+  3. That the `.link` file points at the configuration you rebuilt (`bin\Debug` or `bin\Release`) and the right clone.
+  4. Whether an installed `.lplug4` copy of the same plugin sits in the `Plugins` folder (**Documented**: Installation and Uninstallation). Remove it with `logiplugintool uninstall <Name>`.
+- Then reload with `loupedeck:plugin/<Name>/reload` (**Documented**), or restart the Logi Plugin Service from Logi Options+ settings.
+- Don't kill `LogiPluginService.exe` without asking the user: it drives all their Logitech devices.
+- **Documented** (Hot Reloading): `dotnet watch build` in `src/` rebuilds and reloads on every save, with the same takeover effect.
+
+## Logs
+
+- **Documented** (Logging): plugin log at `%LOCALAPPDATA%\Logi\LogiPluginService\Logs\plugin_logs\<Name>.log` (Windows) and the matching folder under `~/Library/Application Support/Logi/LogiPluginService/` (macOS).
+- **Verified**: an empty file named `enablelogs` (no extension) in the service's data folder, next to `LoupedeckSettings.ini`, makes the service write extra logs, including raised plugin events (`Logs\messages\eventSources`, `Logs\testing\event_sources.txt`). It slows the service down: delete the file afterwards.
+
+## The manifest (`package/metadata/LoupedeckPackage.yaml`)
+
+- **Documented** (Plugin Structure): `supportedDevices` is optional, and the docs' example lists only `LoupedeckCt` and `LoupedeckLive`.
+- **Verified** (2026-11, with `logiplugintool verify`): `supportedDevices` values must be `Loupedeck.DeviceType` names, and `verify` rejects unknown ones. A manifest listing `LoupedeckCtFamily` (Loupedeck CT, Live, Live S) and `LoupedeckExtendedFamily` (MX Creative Console keypad and dialpad) passes `verify`. Recommend listing `LoupedeckExtendedFamily` for the MX Creative Console, then pack and run `verify`.
+- **Verified** (2026-10, MX Creative Keypad): a plugin whose manifest lists only `LoupedeckCtFamily` still loads and runs on the keypad. So the list doesn't stop a plugin loading; what it changes for marketplace listing is **unconfirmed**.
+- **Verified**: `pluginFolderWin` and `pluginFolderMac` must name the build output folder (`bin`). Without `pluginFolderMac`, macOS ignores the plugin, even for local testing.
+- **Verified**: `name` must match `PluginShortName` in the csproj, and the plugin class is `<name>Plugin`.
+- Don't add keys from memory: check Plugin Structure and Distributing the Plugin, then run `verify`.
+
+## Packaging
+
+- `logiplugintool` is a .NET tool. Pin it in `dotnet-tools.json` and run `dotnet tool restore`, so local and CI builds use the same version.
+- `dotnet logiplugintool pack ./bin/Release ./<Name>.lplug4`, then `verify <package>` (checks the manifest), `metadata <package>` (shows what it parsed) and `install <package>`.
+- **Documented** (Marketplace Approval Guidelines): read them before suggesting distribution changes. Open-source content in a plugin must use a compatible licence; MIT is the docs' example, and GPL is not compatible.

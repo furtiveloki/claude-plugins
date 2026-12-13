@@ -32,9 +32,32 @@ Added after the first run to find cases where the skill makes a difference. Same
 
 | Case | With | Without | Δ | Why |
 | --- | --- | --- | --- | --- |
-| action-symbol-name | 0.67 | 0.00 | +0.67 | The docs mention a "predefined naming convention" without giving it. OBS's notes record it: the action class's full name, `<Namespace>.<Class>.svg`. |
+| action-symbol-name | 0.67 | 0.00 | +0.67 | Documented on the Action Symbols page (`<Namespace>.<Class>.svg`), but the plugin-structure page only mentions "a predefined naming convention", and one run stopped there. |
 | icon-tinting | 1.00 | 0.00 | +1.00 | Documented; Claude doesn't know it from memory. |
 | plugin-status | 1.00 | 0.00 | +1.00 | `OnPluginStatusChanged` is documented; Claude doesn't know it from memory. |
 | secret-setting | 0.00 | 0.00 | 0.00 | Encrypted plugin settings are documented, but neither arm warns that Action Editor values are saved in plaintext in the profile (verified in OBS). |
 
 Total for these four: $2.65. Note: `--case` takes one name or glob per run; repeating the flag keeps only the last.
+
+## After the rewrite (2026-12-13)
+
+`SKILL.md` rewritten (docs, then verified notes, then labelled own knowledge) and four reference notes added. Same settings. Three cases ran at 13:29; the rest were re-run one by one at 15:49 after the first run hit the account's 5-hour usage limit.
+
+| Case | Baseline with | Now with | Without | Δ now |
+| --- | --- | --- | --- | --- |
+| action-symbol-name | 0.67 | 1.00 | 0.00 | +1.00 |
+| device-type | 0.00 | 1.00 | 0.00 | +1.00 |
+| haptic-event | 1.00 | 1.00 | not run | — |
+| icon-tinting | 1.00 | 1.00 | 0.00 | +1.00 |
+| plugin-status | 1.00 | 0.67 | 0.00 | +0.67 |
+| pluginapi-dll | 0.33 | 1.00 | 1.00 | 0.00 |
+| reload-not-taking | 0.00 | 1.00 | 0.33 | +0.67 |
+| rename-class | 1.00 | 1.00 | 1.00 | 0.00 |
+| safe-build | 0.67 | 1.00 | 1.00 | 0.00 |
+| secret-setting | 0.00 | 1.00 | 0.00 | +1.00 |
+| unit-testing | 1.00 | 1.00 | 1.00 | 0.00 |
+| unknown-api | 1.00 | 1.00 | 1.00 | 0.00 |
+
+No case is worse with the skill than without it. Cost: $7.02.
+
+plugin-status: the failed run gave a correct answer from the plugin class. The grader also requires the call from an action class (`this.Plugin.OnPluginStatusChanged`), which the prompt doesn't ask for. Left unchanged pending a decision, because changing it would loosen a test.
