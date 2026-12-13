@@ -1,0 +1,2 @@
+# Eval case prompts and graders are test inputs, not documents
+plugins/*/evals/*/**

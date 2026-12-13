@@ -1,0 +1,21 @@
+Unofficial project
+
+The plugins in this repository are not made, affiliated with, sponsored or
+endorsed by Logitech.
+
+Logitech, Logi, Logi Options+, Loupedeck, MX Creative Console, Actions Ring and
+the Logi Actions SDK are trademarks or registered trademarks of Logitech Europe
+S.A. and/or its affiliates. They are used only to say which products these
+plugins work with.
+
+The Logi Actions SDK documentation is (c) Logitech Europe S.A. All Rights
+Reserved. This repository does not contain it. The logi-actions-sdk skill
+downloads it from Logitech's site to the user's machine when needed, and links
+to the official pages. Short quotations are attributed to the page they come
+from.
+
+PluginApi.dll and the Logi Plugin Service are Logitech's proprietary software.
+They are not included here, and the plugins never tell anyone to commit or
+redistribute them.
+
+The MIT License in LICENSE covers only this repository's own work.
