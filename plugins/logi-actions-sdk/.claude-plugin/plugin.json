@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "logi-actions-sdk",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Unofficial helper for building Logi Actions SDK (Loupedeck / MX Creative Console) plugins. Not affiliated with or endorsed by Logitech.",
   "author": {
     "name": "mrnil"
