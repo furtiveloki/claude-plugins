@@ -61,3 +61,7 @@ Total for these four: $2.65. Note: `--case` takes one name or glob per run; repe
 No case is worse with the skill than without it. Cost: $7.02.
 
 plugin-status: the failed run gave a correct answer from the plugin class. The grader also requires the call from an action class (`this.Plugin.OnPluginStatusChanged`), which the prompt doesn't ask for. Left unchanged pending a decision, because changing it would loosen a test.
+
+## plugin-status reworded (2026-12-13)
+
+The question now says the connection check is in a `PluginDynamicCommand` class, so the grader's requirement to call through `this.Plugin` matches what's asked. Grader unchanged. Result: with 1.00, without 0.67, Δ +0.33 ($0.66). The case now separates the arms less than before, because the wording points Claude towards the plugin instance.
