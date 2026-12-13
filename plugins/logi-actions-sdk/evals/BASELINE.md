@@ -25,3 +25,16 @@ Mean Δ: -0.21. The skill fired in every "with" run.
 1. **The skill makes answers worse where the docs are silent.** Its "the docs are the source of truth" rule makes Claude stick to the docs and drop practical knowledge it otherwise has (CI setup, reload failures). The fix is the Phase 2 reference notes: knowledge checked on devices and in CI, marked as such, for the gaps in the docs.
 2. **Half the cases don't tell the arms apart** (haptic-event, rename-class, unit-testing, unknown-api pass either way). Keep them as regression checks, and add harder cases from the docs' less-known areas (for example action symbols, event source YAML fields, plugin status reporting) so the skill's value shows.
 3. **The docs' manifest example lists only `LoupedeckCt` and `LoupedeckLive`.** Your manifests disagree: Audacity uses `LoupedeckCtFamily` plus `LoupedeckExtendedFamily`, OBS uses `LoupedeckCt` and `LoupedeckLive`, and xkcd uses only `LoupedeckCtFamily`. Settle the verified answer on a device before writing it into the skill.
+
+## Added cases (2026-12-13, same unchanged skill)
+
+Added after the first run to find cases where the skill makes a difference. Same settings, 3 runs per arm.
+
+| Case | With | Without | Δ | Why |
+| --- | --- | --- | --- | --- |
+| action-symbol-name | 0.67 | 0.00 | +0.67 | The docs mention a "predefined naming convention" without giving it. OBS's notes record it: the action class's full name, `<Namespace>.<Class>.svg`. |
+| icon-tinting | 1.00 | 0.00 | +1.00 | Documented; Claude doesn't know it from memory. |
+| plugin-status | 1.00 | 0.00 | +1.00 | `OnPluginStatusChanged` is documented; Claude doesn't know it from memory. |
+| secret-setting | 0.00 | 0.00 | 0.00 | Encrypted plugin settings are documented, but neither arm warns that Action Editor values are saved in plaintext in the profile (verified in OBS). |
+
+Total for these four: $2.65. Note: `--case` takes one name or glob per run; repeating the flag keeps only the last.
