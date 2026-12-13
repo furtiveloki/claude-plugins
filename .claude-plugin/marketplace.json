@@ -1,0 +1,14 @@
+{
+  "name": "furtiveloki-plugins",
+  "description": "Unofficial Claude Code plugins for building Logi Actions SDK plugins. Not affiliated with or endorsed by Logitech.",
+  "owner": {
+    "name": "furtiveloki"
+  },
+  "plugins": [
+    {
+      "name": "logi-actions-sdk",
+      "source": "./plugins/logi-actions-sdk",
+      "description": "Unofficial helper for building Logi Actions SDK (Loupedeck / MX Creative Console) plugins. Not affiliated with or endorsed by Logitech."
+    }
+  ]
+}

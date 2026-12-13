@@ -1,0 +1,12 @@
+# Logitech's SDK docs: downloaded on use, never committed (they belong to Logitech)
+plugins/*/skills/*/reference/llms-full.txt
+
+# Eval run output (summaries are committed separately as Markdown)
+plugins/*/evals/results/
+
+# Editor and OS files
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
