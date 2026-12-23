@@ -19,7 +19,7 @@ If the docs and a verified note disagree, give both, and prefer the verified not
 - If `reference/llms-full.txt` is missing, download it and tell the user you did: `curl -sSfL -o "<this skill's folder>/reference/llms-full.txt" https://logitech.github.io/actions-sdk-docs/llms-full.txt`.
 - If it is more than 30 days old, compare `curl -sI` Last-Modified with the file's date and download it again if the online copy is newer.
 - Search it, don't load it: grep `'^# '` for the page list, grep for the class, method or key, then read only that line range. Fetch a single page from `https://logitech.github.io/actions-sdk-docs/` only if the copy doesn't cover it.
-- Check API signatures against the Plugin API version installed with the project's target service: `PluginApi.xml` next to `PluginApi.dll` (Windows: `C:\Program Files\Logi\LogiPluginService\`; macOS: `/Applications/Utilities/LogiPluginService.app/Contents/MonoBundle/`).
+- Check API signatures against the Plugin API version the project builds against: `PluginApi.xml` next to `PluginApi.dll`, in the restored `LogiPluginApi` NuGet package when the project references it, otherwise in the service's install folder (Windows: `C:\Program Files\Logi\LogiPluginService\`; macOS: `/Applications/Utilities/LogiPluginService.app/Contents/MonoBundle/`).
 
 ## Verified notes
 
@@ -27,7 +27,7 @@ Read the one that matches the task:
 
 | File | Read it for |
 | --- | --- |
-| `reference/build-and-deploy.md` | Builds that take over the device, a rebuild that didn't take effect, logs, the manifest and `supportedDevices`, packaging |
+| `reference/build-and-deploy.md` | Builds that take over the device, a rebuild that didn't take effect, logs, the manifest and `supportedDevices`, packaging, what changed in LogiPluginTool and service 6.4 and 6.5 |
 | `reference/actions-and-rendering.md` | How actions are found and stored, text or image commands, `IsWidget`, device-specific rendering problems, folders, icon colours, action symbols |
 | `reference/testing-security-ci.md` | Testing without the device, lifecycle and threading, settings and secrets, `PluginApi.dll` licensing, CI and releases |
 | `reference/haptics.md` | Plugin events, the mapping files and the MX Master 4 |

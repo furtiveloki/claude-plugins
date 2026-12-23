@@ -9,7 +9,7 @@ Labels: **Documented** (in Logitech's SDK docs, page named), **Verified** (check
 - Don't make subclassing or mocking SDK base classes the main approach: they need the real service.
 - Put the SDK and the outside world (the app's API, network, file system, clock) behind small interfaces, so the logic can be tested with fakes.
 - **Verified**: a test project that references the plugin project builds it, and that build deploys to the device (see `build-and-deploy.md`). Two working options: compile the plugin's logic folders into the test project as linked files (`<Compile Include="..\..\src\Helpers\**\*.cs" Link="Plugin\Helpers\%(RecursiveDir)%(Filename)%(Extension)" />`), or keep the project reference and always pass `-p:PluginDir=<scratch>`.
-- Test projects that compile any SDK-facing code still reference the installed `PluginApi.dll` (from `C:\Program Files\Logi\LogiPluginService\` on Windows, `/Applications/Utilities/LogiPluginService.app/Contents/MonoBundle/` on macOS), so the machine needs Logi Options+.
+- Test projects that compile any SDK-facing code need the Plugin API. With Plugin API 6.4 or later they can reference the `LogiPluginApi` NuGet package (see CI below). Otherwise they reference the installed `PluginApi.dll` (from `C:\Program Files\Logi\LogiPluginService\` on Windows, `/Applications/Utilities/LogiPluginService.app/Contents/MonoBundle/` on macOS), so the machine needs Logi Options+.
 - Things worth a test because they fail silently on a device: event names that must match across code and YAML (haptics), every action class having an action symbol and every symbol a class, the manifest's `pluginFolder*` values.
 - **Device checks can't be automated.** After a change, say what to check on a device: the action, the device and key size, and the state to look at. A short checklist: actions appear under the right group; parameterised commands ignore a null or empty parameter; the display updates after a state change; offline or failure shows a placeholder, not a blank or frozen key; rebuilding while running leaves no duplicate timers or handlers; each device in `supportedDevices` works.
 
@@ -29,11 +29,16 @@ Labels: **Documented** (in Logitech's SDK docs, page named), **Verified** (check
 ## PluginApi.dll and licensing
 
 - `PluginApi.dll` and the Logi Plugin Service are Logitech's proprietary software, installed with Logi Options+. Never commit `PluginApi.dll` to a repository or ship it inside a package. Reference it from the install folder with `<Private>false</Private>` in the plugin project, so it isn't copied to the output.
+- **Documented** (LogiPluginTool 6.4.2 release notes on NuGet): since 6.4.2 Logitech also publishes the Plugin API on nuget.org as `LogiPluginApi` (first version 6.4.2.3567, .NET 10, Logi Plugin Service 6.4 or later), under the Logitech Marketplace Developer Agreement. Restoring it from NuGet is fine; committing or shipping the DLL still isn't.
 - **Documented** (Marketplace Approval Guidelines): plugin licences must be compatible with the Logitech Marketplace Developer Agreement.
 
 ## CI
 
-**Verified** (2026-11, GitHub Actions on `windows-latest`):
+- **Documented** (LogiPluginTool 6.4.2 release notes): a plugin that targets .NET 10 and references the `LogiPluginApi` NuGet package builds without Logi Plugin Service, so CI needs no Logi Options+ install, and can run on Linux for the build and tests. Prefer this for plugins that can require service 6.4 or later.
+- **Inferred**: with the NuGet reference, the DLL may be copied to the build output like any package. The 6.4.2 `pack` leaves it out of the package, but keep the check below that fails the build if `PluginApi.dll` is in the Release output, and if it trips, exclude the runtime assets from the reference rather than deleting the check. Confirm by listing `bin/Release` and the unzipped `.lplug4`.
+- Pin `logiplugintool` in `dotnet-tools.json` and bump it with the service: see "Tool and service versions" in `build-and-deploy.md` for what changed in 6.4.2 and 6.5.
+
+**Verified** (2026-11, GitHub Actions on `windows-latest`), for plugins that still reference the installed `PluginApi.dll`:
 
 - To build in CI, install Logi Options+ on the runner from Logitech's own download, then build. Check the installer's Authenticode signature (status `Valid`, subject containing `O=Logitech`) before running it, because no hash is published. Run it with `/quiet /analytics no /sso no /update no /dfu no`.
 - The installer hands off to a child setup process: `PluginApi.dll` appears up to a minute after it exits, so wait for the file (with a time limit) and then check its signature too.
