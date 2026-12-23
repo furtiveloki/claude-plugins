@@ -65,3 +65,7 @@ plugin-status: the failed run gave a correct answer from the plugin class. The g
 ## plugin-status reworded (2026-12-13)
 
 The question now says the connection check is in a `PluginDynamicCommand` class, so the grader's requirement to call through `this.Plugin` matches what's asked. Grader unchanged. Result: with 1.00, without 0.67, Δ +0.33 ($0.66). The case now separates the arms less than before, because the wording points Claude towards the plugin instance.
+
+## LogiPluginTool 6.5 notes (2026-12-23)
+
+Added "Tool and service versions" to `build-and-deploy.md` and the `LogiPluginApi` NuGet route to the CI notes, from LogiPluginTool's 6.4.2 and 6.5.0 release notes on NuGet. New case `tool-upgrade` checks the skill passes those on. The `pluginapi-dll` grader now also accepts the `LogiPluginApi` NuGet package as a CI alternative, since it is now the documented route; it still requires refusing to commit the DLL. Neither has been run yet.
