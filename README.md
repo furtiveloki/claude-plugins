@@ -38,7 +38,8 @@ The first time the skill needs the SDK docs, it downloads Logitech's `llms-full.
 
 - Run `git config core.hooksPath .githooks` once after cloning. The hooks check Conventional Commits and run [gitleaks](https://github.com/gitleaks/gitleaks) on staged changes.
 - Markdown must pass `rumdl check .`.
-- Check plugin changes with `claude plugin validate .` and the eval suite in each plugin's `evals/` folder (`claude plugin eval plugins/<name> --no-publish`). Record notable score changes in that folder's `BASELINE.md`.
+- Check plugin changes with `claude plugin validate plugins/<name> --strict` and the eval suite in each plugin's `evals/` folder (`claude plugin eval plugins/<name> --no-publish`). Record notable score changes in that folder's `BASELINE.md`.
+- CI runs the Markdown and validation checks, and scans the git history for secrets with gitleaks. It doesn't run the evals, because they cost money and their scores vary between runs. Dependabot updates the pinned actions, but not the Claude Code, gitleaks or rumdl versions set in the workflows.
 - Never commit Logitech's documentation, `PluginApi.dll` or anything else owned by Logitech. Write notes in your own words and link to the official page.
 
 ## Licence

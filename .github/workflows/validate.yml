@@ -1,0 +1,39 @@
+name: Validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plugin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # Pinned: a new release can add checks that fail CI on files nobody changed.
+      # Dependabot doesn't update this.
+      CLAUDE_CODE_VERSION: 2.1.358
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Claude Code
+        run: npm install --global "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
+
+      # Validation needs no login or API key
+      - name: Validate the marketplace
+        run: claude plugin validate . --strict
+
+      - name: Validate the plugin
+        run: claude plugin validate plugins/logi-actions-sdk --strict
